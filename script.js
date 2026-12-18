@@ -68,15 +68,84 @@ const $ = (selector, parent = document) => parent.querySelector(selector);
 const $$ = (selector, parent = document) => [...parent.querySelectorAll(selector)];
 const waLink = (message) => `https://wa.me/${PHONE_NUMBER}?text=${encodeURIComponent(message)}`;
 
+
 function renderMenu(category = menu[0].category) {
-  const tabs = $('.category-tabs'); const grid = $('.menu-grid');
+  const tabs = $('.category-tabs');
+  const grid = $('.menu-grid');
+
   if (!tabs || !grid) return;
-  const names = currentLang === 'en' ? { 'Favoritos Mareta': 'Mareta favorites', 'Arma tu bowl': 'Build your bowl', 'Snacks & extras': 'Snacks & extras' } : { 'Favoritos Mareta': 'Favoritos Mareta', 'Arma tu bowl': 'Arma tu bowl', 'Snacks & extras': 'Snacks & extras' };
+
+  const names = currentLang === 'en'
+    ? {
+        'Favoritos Mareta': 'Mareta favorites',
+        'Arma tu bowl': 'Build your bowl',
+        'Snacks & extras': 'Snacks & extras'
+      }
+    : {
+        'Favoritos Mareta': 'Favoritos Mareta',
+        'Arma tu bowl': 'Arma tu bowl',
+        'Snacks & extras': 'Snacks & extras'
+      };
+
   const activeGroup = menu.find((group) => group.category === category) || menu[0];
-  tabs.innerHTML = menu.map((group) => `<button class="category ${group.category === activeGroup.category ? 'active' : ''}" type="button" role="tab" aria-selected="${group.category === activeGroup.category}" data-category="${group.category}">${names[group.category]}<span aria-hidden="true">→</span></button>`).join('');
-  grid.innerHTML = activeGroup.items.map((item) => { const copy = currentLang === 'en' && menuEnglish[item[0]] ? menuEnglish[item[0]] : [item[0], item[1]]; const tag = item[4] ? `<span class="tag">${item[4]}</span>` : ''; return `<article class="menu-card"><div class="menu-image"><img src="${item[3]}" alt="${copy[0]}" loading="lazy" decoding="async">${tag}</div><div class="menu-card-body"><div><h3>${copy[0]}</h3><p>${copy[1]}</p></div><strong class="price">${item[2]}</strong></div></article>`; }).join('');
-  $$('.category', tabs).forEach((button) => button.addEventListener('click', () => renderMenu(button.dataset.category)));
+
+  tabs.innerHTML = menu.map((group) =>
+    `<button class="category ${group.category === activeGroup.category ? 'active' : ''}"
+      type="button"
+      role="tab"
+      aria-selected="${group.category === activeGroup.category}"
+      data-category="${group.category}">
+      ${names[group.category]}<span aria-hidden="true">→</span>
+    </button>`
+  ).join('');
+
+  grid.innerHTML = activeGroup.items.map((item) => {
+    const copy = currentLang === 'en' && menuEnglish[item[0]]
+      ? menuEnglish[item[0]]
+      : [item[0], item[1]];
+
+    const tag = item[4] ? `<span class="tag">${item[4]}</span>` : '';
+
+    const message = currentLang === 'en'
+      ? `Hi Mareta, I'd like to order:\nProduct: ${copy[0]}\nDisplayed price: ${item[2]}\nIngredients: ${copy[1]}`
+      : `Hola Mareta, quiero ordenar:\nProducto: ${copy[0]}\nPrecio mostrado: ${item[2]}\nIngredientes: ${copy[1]}`;
+
+    const buttonText = currentLang === 'en'
+      ? 'Order on WhatsApp →'
+      : 'Pedir por WhatsApp →';
+
+    return `
+      <article class="menu-card">
+        <div class="menu-image">
+          <img src="${item[3]}" alt="${copy[0]}" loading="lazy" decoding="async">
+          ${tag}
+        </div>
+
+        <div class="menu-card-body">
+          <div>
+            <h3>${copy[0]}</h3>
+            <p>${copy[1]}</p>
+          </div>
+          <strong class="price">${item[2]}</strong>
+        </div>
+
+        <div class="menu-card-actions">
+          <a class="button button-small menu-order-button"
+             href="${waLink(message)}"
+             target="_blank"
+             rel="noopener noreferrer">
+            ${buttonText}
+          </a>
+        </div>
+      </article>
+    `;
+  }).join('');
+
+  $$('.category', tabs).forEach((button) =>
+    button.addEventListener('click', () => renderMenu(button.dataset.category))
+  );
 }
+
 
 function renderBuilder() {
   const options = $('.builder-options');
@@ -123,7 +192,7 @@ function normalizeWhatsAppLinks() {
   const defaultMessage = waLink('Hola Mareta, quiero hacer un pedido.');
   const questionMessage = waLink('Hola Mareta, tengo una duda.');
   $$('a[href*="wa.me/"]').forEach((link) => {
-    if (link.matches('.bowl-preview .button')) return;
+    if (link.matches('.bowl-preview .button, .menu-order-button')) return;
     link.href = link.closest('.menu-section') ? questionMessage : defaultMessage;
   });
 }
