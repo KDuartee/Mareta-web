@@ -166,3 +166,11 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--yellow); outlin
   .builder-card { margin-top: 6px; }
   .experience-image { margin-bottom: 4px; }
 }
+
+.menu-card-actions {
+  padding: 0 19px 19px;
+}
+
+.menu-card-actions .menu-order-button {
+  width: 100%;
+}
